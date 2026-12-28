@@ -229,7 +229,7 @@ export const battleScene = {
     // Odds compare fighting strength, Gunther included.
     const a = strength(mine) + (this.hero.dead ? 0 : 5), b = strength(theirs);
     let odds, word, cls;
-    if (b <= 0) { odds = '-'; word = 'Won'; cls = 'goodc'; }
+    if (b <= 0) { odds = '-'; word = this.tut && !this.over ? '' : 'Won'; cls = 'goodc'; } // between training waves nothing is won yet
     else {
       const r = b / Math.max(0.1, a);
       const fmt = v => String(Math.round(v * 10) / 10);
@@ -411,7 +411,7 @@ export const battleScene = {
 
     // ---- Soldiers
     const enemyAlive = this.alive(1).length + this.reserve[1].length;
-    if (!this.routing && !this.over && this.opts.kind !== 'stronghold' && enemyAlive <= Math.max(1, Math.floor(this.start[1] * 0.25)) && this.start[1] >= 4) {
+    if (!this.routing && !this.over && !this.tut && this.opts.kind !== 'stronghold' && enemyAlive <= Math.max(1, Math.floor(this.start[1] * 0.25)) && this.start[1] >= 4) {
       this.routing = true;
       sfx('rout');
       this.reserve[1].forEach(t => { this.fled[1][t] = (this.fled[1][t] || 0) + 1; });

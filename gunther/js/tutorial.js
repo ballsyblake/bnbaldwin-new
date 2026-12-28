@@ -4,7 +4,7 @@
 // and Gunther cannot die here.
 
 import { view, pointer, text, FONT } from './core.js';
-import { game } from './state.js';
+import { game, strength } from './state.js';
 
 const touch = () => pointer.touch;
 
@@ -62,15 +62,20 @@ function foesLeft(B) { return foes(B).length; }
 
 function spawn(B, type, n, hold, opt) {
   const b = B.bounds();
+  // The enemy panel counts this lesson's foes: a fresh wave starts the count again,
+  // so it never shows more men standing than started (it used to read "2 / 0").
+  if (!foesLeft(B)) { B.start[1] = 0; B.startPower = 0; }
+  B.start[1] += n; B.startPower += strength({ [type]: n });
   for (let i = 0; i < n; i++) {
     let x, y;
-    if (view.portrait) { x = b.x0 + (b.x1 - b.x0) * (n === 1 ? 0.5 : 0.3 + 0.4 * i / (n - 1)); y = b.y0 + 190 + (i % 2) * 30; }
+    if (view.portrait) { x = b.x0 + (b.x1 - b.x0) * (n === 1 ? 0.5 : 0.3 + 0.4 * i / (n - 1)); y = b.y0 + 340 + (i % 2) * 30; } // below the instruction box
     else { x = b.x1 - 120 - (i % 2) * 40; y = b.y0 + (b.y1 - b.y0) * (n === 1 ? 0.5 : 0.3 + 0.4 * i / (n - 1)); }
     const u = B.addUnit(1, type, x, y);
     u.holdX = x; u.holdY = y; u.tutHold = hold;
     if (opt && opt.hp) { u.hp = u.max = opt.hp; }
     u.dmgScale = (opt && opt.dmgScale) || 0.35;
   }
+  B.refreshHud(true);
 }
 
 export function tutorialStart(B) {
