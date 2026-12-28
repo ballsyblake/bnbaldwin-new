@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#14161a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Boltyard</title>
+  <meta name="description" content="Build battle bots from parts, then send your team into arena fights.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="preload" href="fonts/chakra-petch-500.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="logo">BOLT<span>YARD</span></div>
+    <div class="topr">
+      <button class="snd" id="soundBtn" data-act="sound" aria-label="Sound on or off"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="w" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/><path class="m" d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+      <div class="cr" id="credits">0</div>
+    </div>
+  </header>
+  <nav class="tabs">
+    <button data-act="tab" data-tab="garage" class="on">Garage</button>
+    <button data-act="tab" data-tab="arenas">Arenas</button>
+    <button data-act="tab" data-tab="duel">Duel</button>
+  </nav>
+  <main id="view"></main>
+  <div id="sheet" class="sheet hidden"></div>
+  <section id="battle" class="battle hidden">
+    <canvas id="arena"></canvas>
+    <div class="hud">
+      <div class="hp a"><i id="hpA"></i></div>
+      <span id="clock">75</span>
+      <div class="hp b"><i id="hpB"></i></div>
+      <button data-act="speed" id="speedBtn">1x</button>
+      <button data-act="pause" id="pauseBtn" aria-label="Pause">II</button>
+      <button data-act="quit" aria-label="Leave battle">&times;</button>
+    </div>
+    <div class="hint" id="hint">Tap a foe to focus fire</div>
+    <div class="count hidden" id="count"><div id="countTitle"></div><b id="countNum">3</b></div>
+    <div class="result hidden" id="result"></div>
+  </section>
+  <div id="toast" class="toast"></div>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

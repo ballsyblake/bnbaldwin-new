@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.bnbaldwin.boltyard",
+      "sha256_cert_fingerprints": [
+        "7E:71:BB:12:68:A7:7D:86:02:A0:0E:5F:DE:8D:30:CE:7E:9C:01:F3:8E:4D:39:56:FF:DF:A0:CA:15:29:90:0C"
+      ]
+    }
+  }
+]

@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Referee Appointments System - Blake Baldwin</title>
+  <meta name="description" content="Case study: a referee and venue scheduling system for a community futsal club, rebuilt with sessions, hashed passwords, role checks and tests.">
+    <meta property="og:type" content="article">
+  <meta property="og:url" content="https://bnbaldwin.com/referee-app/">
+  <meta property="og:title" content="Referee Appointments System - Blake Baldwin">
+  <meta property="og:description" content="A futsal club's scheduling system, rebuilt with sessions, hashed passwords, role checks and security tests. Live demo included.">
+  <meta property="og:image" content="https://bnbaldwin.com/referee-app/admin-schedule.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://bnbaldwin.com/referee-app/">
+  <script>try { var t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); } catch (e) {}</script>
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400&family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/site.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <canvas class="sky" id="sky" aria-hidden="true"></canvas>
+  <nav class="topbar" aria-label="Site">
+    <div class="wrap">
+      <a class="brand" href="../">Blake Baldwin</a>
+      <ul class="nav">
+        <li><a href="../#featured">Work</a></li>
+        <li><a href="../#experience">Experience</a></li>
+        <li><a href="../#projects">Games</a></li>
+        <li><a href="../#skills">Skills</a></li>
+        <li><a href="../#education">Education</a></li>
+      </ul>
+      <div class="tools">
+        <button type="button" class="tool" id="theme-toggle" hidden aria-pressed="false" aria-label="Switch to dark mode">&#9790;</button>
+      </div>
+    </div>
+  </nav>
+  <header class="page-head">
+    <div class="wrap">
+      <a class="back" href="../">&larr; Back to bnbaldwin.com</a>
+      <h1>Referee Appointments System</h1>
+      <p class="lead">Weekend scheduling for a community futsal club: who is available, who referees which match, who runs each venue, what everyone is paid, and the emails that tell them.</p>
+      <div class="tags"><span>PHP 8</span><span>MySQL / MariaDB</span><span>jQuery</span><span>PHPMailer</span><span>Playwright</span></div>
+      <div class="actions"><a class="play" href="demo/">Try the demo</a><a href="https://github.com/ballsyblake/referee-appointments">Code on GitHub</a></div>
+      <p class="note">The demo runs the real front end with a simulated server in your browser, filled with fake data. Pick a role on the login page. Nothing you enter leaves your browser, and it resets daily.</p>
+    </div>
+  </header>
+  <main id="main" class="article">
+    <div class="wrap">
+      <figure>
+        <img src="admin-schedule.jpg" alt="Admin schedule page listing Friday matches at Lyneham with referees appointed to each" width="1280" height="860">
+        <figcaption>Appointing referees. The picker only offers people who said they're free for that venue and time. All names are fake demo data.</figcaption>
+      </figure>
+
+      <section>
+        <h2>The problem</h2>
+        <p>North Canberra Futsal runs dozens of junior matches every weekend across three venues. Each match needs two or three referees, and each venue needs a manager on shift. Availability used to arrive by text and email, the schedule lived in a spreadsheet, and pay was counted by hand.</p>
+      </section>
+
+      <section>
+        <h2>What it does</h2>
+        <ul>
+          <li><strong>Referees and venue managers</strong> tick the slots they can do each week, then see their matches or shifts on their phone and confirm them.</li>
+          <li><strong>The admin</strong> appoints referees from a list of who's available, adds or imports fixtures from CSV, assigns venue shifts, and emails everyone in one click.</li>
+          <li><strong>Pay</strong> is calculated by the database: match pay from the age group, shift hours from start and end times. Totals by week, month or year export to CSV.</li>
+          <li><strong>Public forms</strong> handle team nominations and venue manager applications, which the admin approves.</li>
+        </ul>
+        <div class="shots" style="margin-top:18px">
+          <figure><img src="ref-availability.jpg" alt="Referee availability grid with time slots for each venue" loading="lazy" width="1280" height="900"><figcaption>Referee availability</figcaption></figure>
+          <figure class="phone"><img src="phone-appointments.jpg" alt="A referee's appointments on a phone" loading="lazy" width="390" height="844"><figcaption>A referee's weekend, on a phone</figcaption></figure>
+        </div>
+      </section>
+
+      <section>
+        <h2>Rebuilding it securely</h2>
+        <p>I first built this in 2020 while learning. It worked, and the club used it, but when I came back to it during my cyber security studies, I could see how exposed it was. The 2026 rebuild fixed each problem at the root:</p>
+        <div class="tablewrap">
+          <table>
+            <tr><th>Before</th><th>After</th></tr>
+            <tr><td>The browser said who you were, using a cookie anyone could edit.</td><td>Server-side sessions with an HttpOnly cookie, and a role check on every endpoint.</td></tr>
+            <tr><td>The admin "password" was 1234, sent to the browser and checked there.</td><td>A separate admin role, enforced on the server.</td></tr>
+            <tr><td>Passwords stored in plain text.</td><td>bcrypt hashes. Old passwords are upgraded the next time each person logs in, so nobody has to be reset.</td></tr>
+            <tr><td>SQL built by gluing strings together (SQL injection).</td><td>Prepared statements for every query.</td></tr>
+            <tr><td>Any website could call the API (open CORS) and post on a user's behalf.</td><td>Same-origin only, plus a request header that other sites can't forge (CSRF protection).</td></tr>
+            <tr><td>Uploads kept their original names and were publicly reachable.</td><td>Random names, file type checked from the contents, and served only after a login check.</td></tr>
+            <tr><td>Database errors shown to visitors.</td><td>Errors logged on the server; visitors see a generic message.</td></tr>
+          </table>
+        </div>
+        <h3>Other engineering</h3>
+        <ul>
+          <li>No database schema survived, so I rebuilt it from the queries in the code and the table structure of old exports, including generated columns for pay and hours.</li>
+          <li>Configuration comes from environment variables or a config file kept out of git, so it runs on cheap shared hosting or a container.</li>
+          <li>Two test suites: a curl security suite that checks logged-out, wrong-role, CSRF, injection and blocked-file cases, and a Playwright browser suite that covers every role's main flow. Both run against MariaDB and against Apache with the production rules.</li>
+          <li>A demo mode with one-click logins for each role, which also blocks actions that would let visitors lock each other out.</li>
+          <li>The demo on this site is the real front end with the PHP server swapped for a JavaScript stand-in that follows the same rules (roles, validation, pay maths) against fake data in the browser. The same Playwright suite runs against it.</li>
+        </ul>
+        <figure>
+          <img src="admin-users.jpg" alt="Admin users page listing referees and venue managers with approve and reset actions" loading="lazy" width="1280" height="860">
+          <figcaption>Managing accounts. A venue manager's application waits for approval.</figcaption>
+        </figure>
+      </section>
+
+      <section>
+        <h2>Why plain PHP</h2>
+        <p>A volunteer-run club pays for the cheapest shared hosting it can find. PHP and MySQL run on all of it, with no build step and no server to look after, so the whole thing can be handed over and kept running for a few dollars a month.</p>
+      </section>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="cols">
+        <div>
+          <p class="name">Blake Baldwin</p>
+          <p style="margin-top:8px;max-width:30em">Cyber security student, football administrator and weekend game maker, based in Australia.</p>
+        </div>
+        <div>
+          <h3>Site</h3>
+          <ul>
+            <li><a href="../">Home</a></li>
+            <li><a href="../referee-app/">Referee app case study</a></li>
+            <li><a href="../gunther-case-study/">Gunther case study</a></li>
+          </ul>
+        </div>
+        <div>
+          <h3>Contact</h3>
+          <ul>
+            <li><a href="https://github.com/ballsyblake">GitHub</a></li>
+            <li><a href="https://www.linkedin.com/in/blake-baldwin-22b68ba9/">LinkedIn</a></li>
+            <li><a href="mailto:contact@bnbaldwin.com">Email</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="legal"><span>&copy; 2026 Blake Baldwin</span><span>Hand-written HTML, CSS and JavaScript.</span></div>
+    </div>
+  </footer>
+  <script src="../js/site.js" defer></script>
+</body>
+</html>
