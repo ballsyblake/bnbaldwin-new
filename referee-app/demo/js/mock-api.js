@@ -79,6 +79,14 @@
             ["16-17", "18-19"].forEach(function (h) { db.availability.push({ username: r + "@example.test", date: af, hour: h, venue: "lyn" }); });
             db.availability.push({ username: r + "@example.test", date: as, hour: "08-9", venue: "gcr" });
         });
+        // Demo only: also make referees available for every other seeded weekend, so the
+        // admin's referee picker is never empty whichever week a visitor opens.
+        weekends.filter(function (fri) { return fri !== af; }).forEach(function (fri) {
+            ["ref1", "ref2", "ref3", "ref4"].forEach(function (r) {
+                ["16-17", "18-19"].forEach(function (h) { db.availability.push({ username: r + "@example.test", date: fri, hour: h, venue: "lyn" }); });
+                db.availability.push({ username: r + "@example.test", date: addDays(fri, 2), hour: "08-9", venue: "gcr" });
+            });
+        });
         ["16-17", "18-19", "20-21"].forEach(function (h) { db.availability.push({ username: "vm1@example.test", date: af, hour: h, venue: "lyn" }); });
         var ref2 = db.referees[1];
         ref2.comments = "Can only do early games this week.";
