@@ -1,0 +1,19 @@
+name: Site checks
+
+# Runs on pull requests (including publishes copied in from Bot-Arena-Clone and
+# TeamBuilderApp) so a dropped canonical tag shows as a failed check before merge.
+# Separate from pages.yml so a failure never blocks a deploy.
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+permissions:
+  contents: read
+
+jobs:
+  canonical:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - run: bash tools/check-canonical.sh
